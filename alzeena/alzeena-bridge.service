@@ -1,0 +1,21 @@
+[Unit]
+Description=Alzeena durable PBX event delivery and status observation
+After=network-online.target asterisk.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=asterisk
+Group=asterisk
+ExecStart=/usr/bin/python3 /var/lib/asterisk/agi-bin/alzeena.py worker
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/spool/asterisk/alzeena-events
+
+[Install]
+WantedBy=multi-user.target
