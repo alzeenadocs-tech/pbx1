@@ -1,0 +1,26 @@
+[Unit]
+Description=Alzeena PBX admin panel
+After=network-online.target asterisk.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pbxadmin
+Group=pbxadmin
+SupplementaryGroups=asterisk
+WorkingDirectory=__PANEL_DIR__
+ExecStart=__PYTHON__ __PANEL_DIR__/alzeena_admin.py serve
+Environment=PANEL_DATA_DIR=__DATA_DIR__
+Environment=PANEL_BIND=127.0.0.1
+Environment=PANEL_PORT=8090
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=__DATA_DIR__
+
+[Install]
+WantedBy=multi-user.target
