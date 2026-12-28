@@ -11,6 +11,8 @@ backend — on a VPS, and operate it entirely from the backend dashboard
 
 ---
 
+> **বাংলা step-by-step guide:** `STEP_BY_STEP_GUIDE.md` — VPS থেকে প্রথম test call পর্যন্ত ধারাবাহিক ধাপ।
+>
 > **Fast path:** `sudo bash setup-vps.sh --domain demo.shakiljony.com` from a
 > checkout of this repo performs sections 2–5 (PBX side) automatically,
 > including certificate, firewall, recording notice, bridge and the admin

@@ -28,6 +28,8 @@ fully removed, so everything here is Alzeena-only.
   posts AMI status (agent/trunk registration) every 30 seconds. All API calls
   are HMAC-SHA256 signed (`bridge.json` token).
 
+বাংলায় ধারাবাহিক নির্দেশিকা: `docs/STEP_BY_STEP_GUIDE.md`।
+
 ## One-shot VPS setup
 
 On a fresh Ubuntu/Debian VPS, from a checkout of this repo:
