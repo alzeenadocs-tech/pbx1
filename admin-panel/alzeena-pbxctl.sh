@@ -72,7 +72,6 @@ case "${1:-}" in
     notice-check)
         f=/var/lib/asterisk/sounds/custom/alzeena-recording-notice.wav
         if [ -s "$f" ]; then echo "OK $f ($(stat -c%s "$f") bytes)"; else echo "MISSING $f"; exit 1; fi
-        asterisk_rx "core show file custom/alzeena-recording-notice" | head -n 3
         ;;
     cert-days)
         cert="${2:-}"

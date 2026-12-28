@@ -330,7 +330,7 @@ asterisk -rx "pjsip show registrations" 2>/dev/null | head -n 15 || true
 echo "--- bridge status ---"
 systemctl is-active alzeena-bridge asterisk 2>/dev/null || true
 echo "--- notice file ---"
-asterisk -rx "core show file custom/alzeena-recording-notice" 2>/dev/null | head -n 3 || true
+ls -l /var/lib/asterisk/sounds/custom/alzeena-recording-notice.wav 2>/dev/null || echo "MISSING recording notice wav"
 
 SUMMARY=/root/alzeena-setup-summary.txt
 {
