@@ -34,7 +34,7 @@ fully removed, so everything here is Alzeena-only.
 
 On a fresh Ubuntu/Debian VPS, from a checkout of this repo:
 
-    sudo bash setup-vps.sh --domain demo.shakiljony.com
+    sudo bash setup-vps.sh --domain pbx.shakiljony.com
 
 Installs Asterisk + configs, recording notice, bridge, firewall and the
 admin panel below. See `docs/VPS_SETUP.md` for options and manual steps.

@@ -2,7 +2,7 @@
 # Alzeena PBX — one-shot VPS setup.
 #
 # Run as root from a checkout of this repository:
-#   sudo bash setup-vps.sh --domain demo.shakiljony.com
+#   sudo bash setup-vps.sh --domain pbx.shakiljony.com
 #
 # What it does:
 #   1. Installs Asterisk, nginx, certbot, python3 (+ panel venv/deps) and tools
@@ -15,7 +15,7 @@
 #   7. Configures UFW, enables services, verifies, prints a summary
 #
 # Options (env vars of the same name in UPPER_CASE also work):
-#   --domain HOST          PBX hostname for WSS/TLS (e.g. demo.shakiljony.com)
+#   --domain HOST          PBX hostname for WSS/TLS (e.g. pbx.shakiljony.com)
 #   --public-ip IP         public IPv4 (default: auto-detect)
 #   --provider-ip IP       restrict SIP 5060/udp to the provider's IP
 #   --bridge-api-url URL   override bridge.json api_url  (default: keep snapshot)
@@ -23,6 +23,8 @@
 #   --notice-src FILE      audio file for the recording notice (mp3/wav)
 #   --certbot-email MAIL   LetsEncrypt contact email
 #   --panel-ssh-only       do not open the panel port in the firewall (SSH tunnel)
+#   --panel-port PORT      external panel port (default 9443 with TLS;
+#                          8443 is taken by CloudPanel on shared VPSs)
 #   --with-backend-deps    also install PHP/MariaDB/composer for the Laravel app
 #   --skip-certbot         skip certificate issuance
 #   --skip-firewall        skip UFW rules
@@ -40,6 +42,7 @@ BRIDGE_API_URL="${BRIDGE_API_URL:-}"
 BRIDGE_TOKEN="${BRIDGE_TOKEN:-}"
 NOTICE_SRC="${NOTICE_SRC:-}"
 CERTBOT_EMAIL="${CERTBOT_EMAIL:-}"
+PANEL_PORT="${PANEL_PORT:-}"
 WITH_BACKEND_DEPS=0
 SKIP_CERTBOT=0
 SKIP_FIREWALL=0
@@ -58,6 +61,7 @@ while [ $# -gt 0 ]; do
         --notice-src) NOTICE_SRC="$2"; shift 2 ;;
         --certbot-email) CERTBOT_EMAIL="$2"; shift 2 ;;
         --panel-ssh-only) PANEL_SSH_ONLY=1; shift ;;
+        --panel-port) PANEL_PORT="$2"; shift 2 ;;
         --with-backend-deps) WITH_BACKEND_DEPS=1; shift ;;
         --skip-certbot) SKIP_CERTBOT=1; shift ;;
         --skip-firewall) SKIP_FIREWALL=1; shift ;;
@@ -71,7 +75,7 @@ log()  { printf '\n==> %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain demo.shakiljony.com"
+[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain pbx.shakiljony.com"
 command -v apt-get >/dev/null || fail "this script targets Debian/Ubuntu (apt-get not found)"
 SRC_DIR=$(cd "$(dirname "$0")" && pwd)
 SNAP="$SRC_DIR/asterisk-backup-20261222-081404"
@@ -140,7 +144,7 @@ t = re.sub(r"(external_(?:signaling|media)_address\s*=).*", rf"\g<1>{ip}", t)
 p.write_text(t)
 if domain:
     h = Path("/etc/asterisk/http.conf")
-    h.write_text(h.read_text().replace("pbx.alzeena.online", domain).replace("demo.shakiljony.com", domain))
+    h.write_text(h.read_text().replace("pbx.alzeena.online", domain).replace("demo.shakiljony.com", domain).replace("pbx.shakiljony.com", domain))
 print("rewrote external addresses to", ip, ("and cert domain to " + domain) if domain else "")
 PY
 
@@ -247,13 +251,13 @@ PY
         > /etc/systemd/system/alzeena-pbx-admin.service
 
     if [ -n "$CERT_PATH" ]; then
-        PANEL_LISTEN="8443 ssl"
         PANEL_SCHEME="https"
-        PANEL_PORT_OUT="8443"
+        PANEL_PORT_OUT="${PANEL_PORT:-9443}"
+        PANEL_LISTEN="${PANEL_PORT_OUT} ssl"
     else
-        PANEL_LISTEN="8091"
         PANEL_SCHEME="http"
-        PANEL_PORT_OUT="8091"
+        PANEL_PORT_OUT="${PANEL_PORT:-8091}"
+        PANEL_LISTEN="$PANEL_PORT_OUT"
     fi
     {
         echo "server {"

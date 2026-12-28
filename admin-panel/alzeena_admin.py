@@ -510,7 +510,7 @@ Asterisk. Trunk sections are preserved. This is an alternative to
 <form method=post action=/settings>{self.csrf_field(sess)}
 <input type=hidden name=action value=paths>
 <label>Certificate fullchain path (for expiry check)</label>
-<input name=cert_path value="{esc(cfg.get('cert_path', ''))}" placeholder="/etc/letsencrypt/live/demo.shakiljony.com/fullchain.pem">
+<input name=cert_path value="{esc(cfg.get('cert_path', ''))}" placeholder="/etc/letsencrypt/live/pbx.shakiljony.com/fullchain.pem">
 <label>Installed config dir</label><input name=etc_path value="{esc(cfg.get('etc_path', ''))}">
 <div style="margin-top:12px"><button>Save paths</button></div></form>
 <p style="color:#8aa0b4">Wrapper: <code>{esc(cfg.get('wrapper', ''))}</code> (sudo: {'on' if cfg.get('wrapper_sudo') else 'off'})</p></div>"""

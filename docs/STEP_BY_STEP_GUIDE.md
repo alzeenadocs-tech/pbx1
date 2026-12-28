@@ -1,6 +1,6 @@
 # Step-by-step guide — VPS থেকে প্রথম কল পর্যন্ত
 
-Domain: **demo.shakiljony.com** · Backend (CRM): sells.alzeena.online (আগের মতোই থাকলে)
+Domain: **pbx.shakiljony.com** · Backend (CRM): sells.alzeena.online (আগের মতোই থাকলে)
 এই guide অনুসরণ করলে একটা নতুন Ubuntu VPS-এ Asterisk PBX + bridge + admin panel
 setup হয়ে যাবে, আর শেষে outgoing/incoming দুই দিকের test call করা যাবে।
 
@@ -12,7 +12,7 @@ setup হয়ে যাবে, আর শেষে outgoing/incoming দুই
 
 - [ ] **VPS:** Ubuntu 24.04 LTS, অন্তত **2 vCPU / 4 GB RAM / 40 GB SSD**
       (স্বস্তির জন্য 4 vCPU / 8 GB / 80 GB)। Static public IP থাকতে হবে।
-- [ ] **Domain:** `demo.shakiljony.com` — কোনো registrar/Cloudflare-এ DNS edit করার access।
+- [ ] **Domain:** `pbx.shakiljony.com` — কোনো registrar/Cloudflare-এ DNS edit করার access।
 - [ ] **Provider (KS Network) তথ্য:** trunk username/password, port, transport,
       channel limit, dial format (`880` prefix)। Backend dashboard-এর
       *Call Center → Settings*-এ আগের মান থাকলে সেখান থেকেই নিন।
@@ -32,7 +32,7 @@ setup হয়ে যাবে, আর শেষে outgoing/incoming দুই
 
 ## 2. DNS সেট করুন
 
-`demo.shakiljony.com`-এর জন্য **A record** যোগ করুন:
+`pbx.shakiljony.com`-এর জন্য **A record** যোগ করুন:
 
 | Type | Name | Value | TTL |
 |---|---|---|---|
@@ -41,7 +41,7 @@ setup হয়ে যাবে, আর শেষে outgoing/incoming দুই
 Propagation যাচাই (আপনার PC/Mac থেকে):
 
 ```bash
-dig +short demo.shakiljony.com        # অথবা: nslookup demo.shakiljony.com
+dig +short pbx.shakiljony.com        # অথবা: nslookup pbx.shakiljony.com
 # উত্তর: <VPS_IP> আসতে হবে। না এলে 5–15 মিনিট অপেক্ষা করুন।
 ```
 
@@ -77,7 +77,7 @@ hostname বসিয়ে দেয়), তবু latest টাই নিন�
 ## 5. One-shot setup চালান
 
 ```bash
-sudo bash setup-vps.sh --domain demo.shakiljony.com --provider-ip <KS_PROVIDER_IP>
+sudo bash setup-vps.sh --domain pbx.shakiljony.com --provider-ip <KS_PROVIDER_IP>
 ```
 
 - `--provider-ip` জানা না থাকলে বাদ দিন — script সতর্কতা দেবে, পরে panel/ufw
@@ -112,7 +112,7 @@ trunk credential backend DB থেকেই export হয়ে আসে।
 cat /root/alzeena-pbx-admin-password.txt    # প্রাথমিক password (0600 file)
 ```
 
-Browser-এ: **https://demo.shakiljony.com:8443/**
+Browser-এ: **https://pbx.shakiljony.com:9443/**
 
 1. ওই password দিয়ে login করুন → সঙ্গে সঙ্গে **Settings → Change admin password** দিয়ে নিজের password বসান।
 2. Dashboard cards দেখুন: Services / Trunk registration / Queued events /
@@ -128,8 +128,8 @@ Backend server-এ (আগের sells server-এই হলে সেখান�
 
 ```bash
 TELEPHONY_ENABLED=true
-TELEPHONY_WSS_URL=wss://demo.shakiljony.com:8089/ws
-TELEPHONY_DOMAIN=demo.shakiljony.com
+TELEPHONY_WSS_URL=wss://pbx.shakiljony.com:8089/ws
+TELEPHONY_DOMAIN=pbx.shakiljony.com
 TELEPHONY_PBX_TOKEN=<bridge.json-এর token-এর সাথে হুবহু একই>
 TELEPHONY_RECORDING_ROOT=/var/spool/asterisk/monitor/alzeena   # একই VPS হলে
 TELEPHONY_ICE_SERVERS=["stun:stun.l.google.com:19302"]
@@ -246,7 +246,7 @@ asterisk -rx "core show file custom/alzeena-recording-notice"
 ## Appendix A — Laravel backend-ও একই VPS-এ বসালে (ঐচ্ছিক)
 
 ```bash
-sudo bash setup-vps.sh --domain demo.shakiljony.com --with-backend-deps
+sudo bash setup-vps.sh --domain pbx.shakiljony.com --with-backend-deps
 # এরপর:
 git clone <backend-repo> /var/www/alzeena && cd /var/www/alzeena
 composer install --no-dev --optimize-autoloader

@@ -13,7 +13,7 @@ backend — on a VPS, and operate it entirely from the backend dashboard
 
 > **বাংলা step-by-step guide:** `STEP_BY_STEP_GUIDE.md` — VPS থেকে প্রথম test call পর্যন্ত ধারাবাহিক ধাপ।
 >
-> **Fast path:** `sudo bash setup-vps.sh --domain demo.shakiljony.com` from a
+> **Fast path:** `sudo bash setup-vps.sh --domain pbx.shakiljony.com` from a
 > checkout of this repo performs sections 2–5 (PBX side) automatically,
 > including certificate, firewall, recording notice, bridge and the admin
 > panel (`admin-panel/`). The manual steps below remain the reference.
@@ -51,13 +51,13 @@ API URL stays the public HTTPS address. Only worth it at larger scale.
 
 ## 2. DNS + certificates
 
-Create an A record for the PBX hostname, e.g. `demo.shakiljony.com` → VPS IP.
+Create an A record for the PBX hostname, e.g. `pbx.shakiljony.com` → VPS IP.
 Agent browsers connect **directly** to Asterisk TLS on 8089
-(`TELEPHONY_WSS_URL=wss://demo.shakiljony.com:8089/ws`), so the certificate
+(`TELEPHONY_WSS_URL=wss://pbx.shakiljony.com:8089/ws`), so the certificate
 must be valid for that hostname:
 
 ```bash
-certbot certonly --standalone -d demo.shakiljony.com   # or webroot via nginx
+certbot certonly --standalone -d pbx.shakiljony.com   # or webroot via nginx
 ```
 
 Point `http.conf` `tlscertfile`/`tlsprivatekey` at it (the repo snapshot has a
@@ -178,8 +178,8 @@ Environment (`.env`):
 |---|---|
 | `APP_URL` | `https://sells.alzeena.online` (bridge posts here) |
 | `TELEPHONY_ENABLED` | `true` after PBX verified |
-| `TELEPHONY_WSS_URL` | `wss://demo.shakiljony.com:8089/ws` |
-| `TELEPHONY_DOMAIN` | `demo.shakiljony.com` |
+| `TELEPHONY_WSS_URL` | `wss://pbx.shakiljony.com:8089/ws` |
+| `TELEPHONY_DOMAIN` | `pbx.shakiljony.com` |
 | `TELEPHONY_PBX_TOKEN` | `openssl rand -hex 32` — export bakes it into `bridge.json` |
 | `TELEPHONY_RECORDING_ROOT` | `/var/spool/asterisk/monitor/alzeena` |
 | `TELEPHONY_ICE_SERVERS` | `["stun:stun.l.google.com:19302"]` (+ TURN if needed) |
