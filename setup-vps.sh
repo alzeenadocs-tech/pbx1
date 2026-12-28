@@ -237,6 +237,9 @@ cfg["cert_path"] = os.environ.get("CERT_PATH", "")
 p.write_text(json.dumps(cfg, indent=2))
 p.chmod(0o600)
 PY
+    # config.json was written as root (0600); the panel runs as pbxadmin
+    # and must be able to read it (otherwise: "password is not set").
+    chown pbxadmin:pbxadmin "$DATA_DIR/config.json"
     install -m 0755 -o root -g root "$SRC_DIR/admin-panel/alzeena-pbxctl.sh" \
         /usr/local/sbin/alzeena-pbxctl
     printf 'pbxadmin ALL=(root) NOPASSWD: /usr/local/sbin/alzeena-pbxctl\n' \
