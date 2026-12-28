@@ -283,7 +283,7 @@ fi
 # --------------------------------------------------------------------------
 log "7/8 Firewall + services"
 if [ "$SKIP_FIREWALL" = 0 ]; then
-    ufw allow OpenSSH >/dev/null
+    ufw allow 22/tcp >/dev/null
     ufw allow 80/tcp >/dev/null
     ufw allow 443/tcp >/dev/null
     ufw allow 8089/tcp >/dev/null
@@ -293,7 +293,7 @@ if [ "$SKIP_FIREWALL" = 0 ]; then
     if [ -n "$PROVIDER_IP" ]; then
         ufw allow proto udp from "$PROVIDER_IP" to any port 5060 >/dev/null
     else
-        ufw allow proto udp 5060 >/dev/null
+        ufw allow proto udp from any to any port 5060 >/dev/null
         warn "SIP 5060/udp open to all — re-run with --provider-ip <provider-ip> to restrict it"
     fi
     ufw allow proto udp from any to any port 10000:20000 >/dev/null
