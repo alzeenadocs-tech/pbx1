@@ -2,7 +2,7 @@
 # Alzeena PBX — one-shot VPS setup.
 #
 # Run as root from a checkout of this repository:
-#   sudo bash setup-vps.sh --domain pbx.example.com
+#   sudo bash setup-vps.sh --domain demo.shakiljony.com
 #
 # What it does:
 #   1. Installs Asterisk, nginx, certbot, python3 (+ panel venv/deps) and tools
@@ -15,7 +15,7 @@
 #   7. Configures UFW, enables services, verifies, prints a summary
 #
 # Options (env vars of the same name in UPPER_CASE also work):
-#   --domain HOST          PBX hostname for WSS/TLS (e.g. pbx.alzeena.online)
+#   --domain HOST          PBX hostname for WSS/TLS (e.g. demo.shakiljony.com)
 #   --public-ip IP         public IPv4 (default: auto-detect)
 #   --provider-ip IP       restrict SIP 5060/udp to the provider's IP
 #   --bridge-api-url URL   override bridge.json api_url  (default: keep snapshot)
@@ -71,7 +71,7 @@ log()  { printf '\n==> %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain pbx.example.com"
+[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain demo.shakiljony.com"
 command -v apt-get >/dev/null || fail "this script targets Debian/Ubuntu (apt-get not found)"
 SRC_DIR=$(cd "$(dirname "$0")" && pwd)
 SNAP="$SRC_DIR/asterisk-backup-20261222-081404"
@@ -140,7 +140,7 @@ t = re.sub(r"(external_(?:signaling|media)_address\s*=).*", rf"\g<1>{ip}", t)
 p.write_text(t)
 if domain:
     h = Path("/etc/asterisk/http.conf")
-    h.write_text(h.read_text().replace("pbx.alzeena.online", domain))
+    h.write_text(h.read_text().replace("pbx.alzeena.online", domain).replace("demo.shakiljony.com", domain))
 print("rewrote external addresses to", ip, ("and cert domain to " + domain) if domain else "")
 PY
 

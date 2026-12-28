@@ -45,7 +45,7 @@ the Laravel CRM dashboard (agents/routes/call history live there).
 Easiest: from the repo root on a fresh VPS —
 
 ```bash
-sudo bash setup-vps.sh --domain pbx.example.com
+sudo bash setup-vps.sh --domain demo.shakiljony.com
 ```
 
 Manual install:
