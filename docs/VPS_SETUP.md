@@ -11,6 +11,11 @@ backend — on a VPS, and operate it entirely from the backend dashboard
 
 ---
 
+> **Fast path:** `sudo bash setup-vps.sh --domain pbx.example.com` from a
+> checkout of this repo performs sections 2–5 (PBX side) automatically,
+> including certificate, firewall, recording notice, bridge and the admin
+> panel (`admin-panel/`). The manual steps below remain the reference.
+
 ## 1. Architecture choice
 
 ### Option A — single VPS (recommended to start)

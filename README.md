@@ -28,6 +28,23 @@ fully removed, so everything here is Alzeena-only.
   posts AMI status (agent/trunk registration) every 30 seconds. All API calls
   are HMAC-SHA256 signed (`bridge.json` token).
 
+## One-shot VPS setup
+
+On a fresh Ubuntu/Debian VPS, from a checkout of this repo:
+
+    sudo bash setup-vps.sh --domain pbx.example.com
+
+Installs Asterisk + configs, recording notice, bridge, firewall and the
+admin panel below. See `docs/VPS_SETUP.md` for options and manual steps.
+
+## Admin panel
+
+`admin-panel/` is a dependency-free Python web UI to operate the PBX
+(health, deploy, reload, backup/restore, logs, live status, optional
+provisioning from the backend DB). It runs as user `pbxadmin` behind an
+nginx TLS vhost and performs operations only through the allow-listed
+root wrapper `alzeena-pbxctl`. See `admin-panel/README.md`.
+
 ## Install / update
 
     sudo bash alzeena/install.sh   # backs up /etc/asterisk, adds #tryinclude lines, never reloads by itself
