@@ -275,9 +275,12 @@ PY
         echo "        proxy_set_header X-Forwarded-Proto $PANEL_SCHEME;"
         echo "    }"
         echo "}"
-    } > /etc/nginx/sites-available/alzeena-pbx-admin
-    ln -sf /etc/nginx/sites-available/alzeena-pbx-admin \
-        /etc/nginx/sites-enabled/alzeena-pbx-admin
+    } > /etc/nginx/sites-available/alzeena-pbx-admin.conf
+    # *.conf suffix: CloudPanel's nginx.conf includes sites-enabled/*.conf only
+    # (stock Ubuntu includes sites-enabled/*, which matches *.conf too).
+    rm -f /etc/nginx/sites-enabled/alzeena-pbx-admin
+    ln -sf /etc/nginx/sites-available/alzeena-pbx-admin.conf \
+        /etc/nginx/sites-enabled/alzeena-pbx-admin.conf
     nginx -t || warn "nginx config test failed — panel vhost not active"
     PANEL_URL="$PANEL_SCHEME://${DOMAIN:-$PUBLIC_IP}:$PANEL_PORT_OUT/"
 else
