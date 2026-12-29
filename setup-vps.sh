@@ -148,6 +148,37 @@ if domain:
 print("rewrote external addresses to", ip, ("and cert domain to " + domain) if domain else "")
 PY
 
+# Asterisk runs as the `asterisk` user and cannot read Let's Encrypt's
+# root-only (0600) privkey through the live/ symlink chain (TLS load fails,
+# WSS on 8089 never comes up, browsers report WebSocket closed 1006).
+# Publish asterisk-readable copies, point every TLS path at them, and keep
+# the copies fresh with a certbot deploy hook.
+if [ -n "$CERT_PATH" ] && [ -f "$CERT_PATH" ] && [ -f "$(dirname "$CERT_PATH")/privkey.pem" ]; then
+    TLS_DIR=/etc/asterisk/tls
+    install -d -m 0750 -o root -g asterisk "$TLS_DIR"
+    install -m 0644 -o root -g asterisk "$CERT_PATH" "$TLS_DIR/pbx.fullchain.pem"
+    install -m 0640 -o root -g asterisk "$(dirname "$CERT_PATH")/privkey.pem" "$TLS_DIR/pbx.key"
+    for cfg in /etc/asterisk/http.conf /etc/asterisk/pjsip.conf \
+               /etc/asterisk/pjsip-generated.conf /etc/asterisk/ks-incoming.conf \
+               /etc/asterisk/alzeena/pjsip.conf; do
+        [ -f "$cfg" ] || continue
+        sed -i -E 's#/etc/letsencrypt/live/[^/]+/fullchain\.pem#/etc/asterisk/tls/pbx.fullchain.pem#g; s#/etc/letsencrypt/live/[^/]+/privkey\.pem#/etc/asterisk/tls/pbx.key#g' "$cfg"
+    done
+    mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+    {
+        echo '#!/usr/bin/env bash'
+        echo 'set -euo pipefail'
+        echo "DOMAIN=\"$DOMAIN\""
+        echo 'LIVE="/etc/letsencrypt/live/$DOMAIN"'
+        echo '[ -f "$LIVE/fullchain.pem" ] || exit 0'
+        echo 'install -d -m 0750 -o root -g asterisk /etc/asterisk/tls'
+        echo 'install -m 0644 -o root -g asterisk "$LIVE/fullchain.pem" /etc/asterisk/tls/pbx.fullchain.pem'
+        echo 'install -m 0640 -o root -g asterisk "$LIVE/privkey.pem" /etc/asterisk/tls/pbx.key'
+    } > /etc/letsencrypt/renewal-hooks/deploy/asterisk-tls-copy.sh
+    chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/asterisk-tls-copy.sh
+    log "Asterisk TLS certs published to $TLS_DIR (renewal hook installed)"
+fi
+
 # --------------------------------------------------------------------------
 log "4/8 Recording notice announcement"
 NOTICE_DEST=/var/lib/asterisk/sounds/custom/alzeena-recording-notice.wav
