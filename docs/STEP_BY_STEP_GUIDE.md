@@ -1,6 +1,6 @@
 # Step-by-step guide — VPS থেকে প্রথম কল পর্যন্ত
 
-Domain: **pbx.shakiljony.com** · Backend (CRM): sell.alzeena.online (আগের মতোই থাকলে)
+Domain: **pbx.shakiljony.com** · Backend (CRM): demo.shakiljony.com (আগের মতোই থাকলে)
 এই guide অনুসরণ করলে একটা নতুন Ubuntu VPS-এ Asterisk PBX + bridge + admin panel
 setup হয়ে যাবে, আর শেষে outgoing/incoming দুই দিকের test call করা যাবে।
 
@@ -16,7 +16,7 @@ setup হয়ে যাবে, আর শেষে outgoing/incoming দুই
 - [ ] **Provider (KS Network) তথ্য:** trunk username/password, port, transport,
       channel limit, dial format (`880` prefix)। Backend dashboard-এর
       *Call Center → Settings*-এ আগের মান থাকলে সেখান থেকেই নিন।
-- [ ] **Backend access:** sell.alzeena.online-এর admin login, যেখানে
+- [ ] **Backend access:** demo.shakiljony.com-এর admin login, যেখানে
       *Call Center*-এর permission আছে। Backend যদি নতুন VPS-এই বসান,
       Appendix A দেখুন।
 - [ ] এই repo-র একটা clone VPS-এ নিতে হবে (Step 4)।
@@ -222,7 +222,7 @@ asterisk -rx "core show file custom/alzeena-recording-notice"
 
 | লক্ষণ | কী দেখবেন |
 |---|---|
-| CRM-এ PBX "unknown" | Bridge log (panel), token match (Step 8), server clock sync, PBX থেকে backend URL-এ পৌঁছায় কিনা: `curl -I https://sell.alzeena.online` |
+| CRM-এ PBX "unknown" | Bridge log (panel), token match (Step 8), server clock sync, PBX থেকে backend URL-এ পৌঁছায় কিনা: `curl -I https://demo.shakiljony.com` |
 | Trunk registration rejected | Provider credential (Settings), export আবার deploy, `pjsip show registrations` output-এ error code |
 | Outgoing কল হয় না (21/rejected) | Agent-এর `can_call` + lease alive (CRM-এ connected?), permit 30s-এর মধ্যে SIP INVITE গেছে কিনা (dialer-ই পাঠায়), number format (`8801[3-9]…`) |
 | Incoming ring হয় না | Route-এ DID হুবহু মেলে? Route enabled? Agent available + CRM tab খোলা (lease)? Panel → Live → registrations-এ agent আছে? |
