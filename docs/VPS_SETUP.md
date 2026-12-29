@@ -176,7 +176,7 @@ Environment (`.env`):
 
 | Variable | Value |
 |---|---|
-| `APP_URL` | `https://sells.alzeena.online` (bridge posts here) |
+| `APP_URL` | `https://sell.alzeena.online` (bridge posts here) |
 | `TELEPHONY_ENABLED` | `true` after PBX verified |
 | `TELEPHONY_WSS_URL` | `wss://pbx.shakiljony.com:8089/ws` |
 | `TELEPHONY_DOMAIN` | `pbx.shakiljony.com` |
