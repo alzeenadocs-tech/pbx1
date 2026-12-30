@@ -28,11 +28,29 @@ fully removed, so everything here is Alzeena-only.
   posts AMI status (agent/trunk registration) every 30 seconds. All API calls
   are HMAC-SHA256 signed (`bridge.json` token).
 
+বাংলায় ধারাবাহিক নির্দেশিকা: `docs/STEP_BY_STEP_GUIDE.md`।
+
+## One-click setup (fresh VPS)
+
+Clone this repo on the VPS, add the DNS A record for `pbx.shakiljony.com`
+pointing at the VPS (Cloudflare proxy off), then as root:
+
+```bash
+sudo bash one-click-setup.sh
+```
+
+Defaults are baked in (domain `pbx.shakiljony.com`, panel port `9443`).
+If the Laravel CRM backend (`demo.shakiljony.com`) lives on the same VPS,
+the wrapper also runs `telephony:export`, deploys the generated bundle,
+and enables the incoming DID route. Use `--skip-backend-sync` to skip that,
+`--backend-path DIR` if the app lives elsewhere. All other
+`setup-vps.sh` flags pass through.
+
 ## One-shot VPS setup
 
 On a fresh Ubuntu/Debian VPS, from a checkout of this repo:
 
-    sudo bash setup-vps.sh --domain pbx.example.com
+    sudo bash setup-vps.sh --domain pbx.shakiljony.com
 
 Installs Asterisk + configs, recording notice, bridge, firewall and the
 admin panel below. See `docs/VPS_SETUP.md` for options and manual steps.

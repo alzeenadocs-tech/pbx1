@@ -16,7 +16,9 @@ Environment=PANEL_PORT=8090
 Restart=on-failure
 RestartSec=5
 UMask=0077
-NoNewPrivileges=true
+# NoNewPrivileges must stay OFF here: the panel elevates only to the
+# allow-listed /usr/local/sbin/alzeena-pbxctl via /etc/sudoers.d/alzeena-pbxctl,
+# and sudo cannot escalate with the no-new-privileges flag set.
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true

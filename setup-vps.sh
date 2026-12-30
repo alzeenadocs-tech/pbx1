@@ -2,7 +2,7 @@
 # Alzeena PBX — one-shot VPS setup.
 #
 # Run as root from a checkout of this repository:
-#   sudo bash setup-vps.sh --domain pbx.example.com
+#   sudo bash setup-vps.sh --domain pbx.shakiljony.com
 #
 # What it does:
 #   1. Installs Asterisk, nginx, certbot, python3 (+ panel venv/deps) and tools
@@ -15,7 +15,7 @@
 #   7. Configures UFW, enables services, verifies, prints a summary
 #
 # Options (env vars of the same name in UPPER_CASE also work):
-#   --domain HOST          PBX hostname for WSS/TLS (e.g. pbx.alzeena.online)
+#   --domain HOST          PBX hostname for WSS/TLS (e.g. pbx.shakiljony.com)
 #   --public-ip IP         public IPv4 (default: auto-detect)
 #   --provider-ip IP       restrict SIP 5060/udp to the provider's IP
 #   --bridge-api-url URL   override bridge.json api_url  (default: keep snapshot)
@@ -23,6 +23,8 @@
 #   --notice-src FILE      audio file for the recording notice (mp3/wav)
 #   --certbot-email MAIL   LetsEncrypt contact email
 #   --panel-ssh-only       do not open the panel port in the firewall (SSH tunnel)
+#   --panel-port PORT      external panel port (default 9443 with TLS;
+#                          8443 is taken by CloudPanel on shared VPSs)
 #   --with-backend-deps    also install PHP/MariaDB/composer for the Laravel app
 #   --skip-certbot         skip certificate issuance
 #   --skip-firewall        skip UFW rules
@@ -40,6 +42,7 @@ BRIDGE_API_URL="${BRIDGE_API_URL:-}"
 BRIDGE_TOKEN="${BRIDGE_TOKEN:-}"
 NOTICE_SRC="${NOTICE_SRC:-}"
 CERTBOT_EMAIL="${CERTBOT_EMAIL:-}"
+PANEL_PORT="${PANEL_PORT:-}"
 WITH_BACKEND_DEPS=0
 SKIP_CERTBOT=0
 SKIP_FIREWALL=0
@@ -58,6 +61,7 @@ while [ $# -gt 0 ]; do
         --notice-src) NOTICE_SRC="$2"; shift 2 ;;
         --certbot-email) CERTBOT_EMAIL="$2"; shift 2 ;;
         --panel-ssh-only) PANEL_SSH_ONLY=1; shift ;;
+        --panel-port) PANEL_PORT="$2"; shift 2 ;;
         --with-backend-deps) WITH_BACKEND_DEPS=1; shift ;;
         --skip-certbot) SKIP_CERTBOT=1; shift ;;
         --skip-firewall) SKIP_FIREWALL=1; shift ;;
@@ -71,7 +75,7 @@ log()  { printf '\n==> %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain pbx.example.com"
+[ "$(id -u)" = 0 ] || fail "run as root: sudo bash setup-vps.sh --domain pbx.shakiljony.com"
 command -v apt-get >/dev/null || fail "this script targets Debian/Ubuntu (apt-get not found)"
 SRC_DIR=$(cd "$(dirname "$0")" && pwd)
 SNAP="$SRC_DIR/asterisk-backup-20261222-081404"
@@ -140,9 +144,40 @@ t = re.sub(r"(external_(?:signaling|media)_address\s*=).*", rf"\g<1>{ip}", t)
 p.write_text(t)
 if domain:
     h = Path("/etc/asterisk/http.conf")
-    h.write_text(h.read_text().replace("pbx.alzeena.online", domain))
+    h.write_text(h.read_text().replace("pbx.alzeena.online", domain).replace("demo.shakiljony.com", domain).replace("pbx.shakiljony.com", domain))
 print("rewrote external addresses to", ip, ("and cert domain to " + domain) if domain else "")
 PY
+
+# Asterisk runs as the `asterisk` user and cannot read Let's Encrypt's
+# root-only (0600) privkey through the live/ symlink chain (TLS load fails,
+# WSS on 8089 never comes up, browsers report WebSocket closed 1006).
+# Publish asterisk-readable copies, point every TLS path at them, and keep
+# the copies fresh with a certbot deploy hook.
+if [ -n "$CERT_PATH" ] && [ -f "$CERT_PATH" ] && [ -f "$(dirname "$CERT_PATH")/privkey.pem" ]; then
+    TLS_DIR=/etc/asterisk/tls
+    install -d -m 0750 -o root -g asterisk "$TLS_DIR"
+    install -m 0644 -o root -g asterisk "$CERT_PATH" "$TLS_DIR/pbx.fullchain.pem"
+    install -m 0640 -o root -g asterisk "$(dirname "$CERT_PATH")/privkey.pem" "$TLS_DIR/pbx.key"
+    for cfg in /etc/asterisk/http.conf /etc/asterisk/pjsip.conf \
+               /etc/asterisk/pjsip-generated.conf /etc/asterisk/ks-incoming.conf \
+               /etc/asterisk/alzeena/pjsip.conf; do
+        [ -f "$cfg" ] || continue
+        sed -i -E 's#/etc/letsencrypt/live/[^/]+/fullchain\.pem#/etc/asterisk/tls/pbx.fullchain.pem#g; s#/etc/letsencrypt/live/[^/]+/privkey\.pem#/etc/asterisk/tls/pbx.key#g' "$cfg"
+    done
+    mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+    {
+        echo '#!/usr/bin/env bash'
+        echo 'set -euo pipefail'
+        echo "DOMAIN=\"$DOMAIN\""
+        echo 'LIVE="/etc/letsencrypt/live/$DOMAIN"'
+        echo '[ -f "$LIVE/fullchain.pem" ] || exit 0'
+        echo 'install -d -m 0750 -o root -g asterisk /etc/asterisk/tls'
+        echo 'install -m 0644 -o root -g asterisk "$LIVE/fullchain.pem" /etc/asterisk/tls/pbx.fullchain.pem'
+        echo 'install -m 0640 -o root -g asterisk "$LIVE/privkey.pem" /etc/asterisk/tls/pbx.key'
+    } > /etc/letsencrypt/renewal-hooks/deploy/asterisk-tls-copy.sh
+    chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/asterisk-tls-copy.sh
+    log "Asterisk TLS certs published to $TLS_DIR (renewal hook installed)"
+fi
 
 # --------------------------------------------------------------------------
 log "4/8 Recording notice announcement"
@@ -233,6 +268,9 @@ cfg["cert_path"] = os.environ.get("CERT_PATH", "")
 p.write_text(json.dumps(cfg, indent=2))
 p.chmod(0o600)
 PY
+    # config.json was written as root (0600); the panel runs as pbxadmin
+    # and must be able to read it (otherwise: "password is not set").
+    chown pbxadmin:pbxadmin "$DATA_DIR/config.json"
     install -m 0755 -o root -g root "$SRC_DIR/admin-panel/alzeena-pbxctl.sh" \
         /usr/local/sbin/alzeena-pbxctl
     printf 'pbxadmin ALL=(root) NOPASSWD: /usr/local/sbin/alzeena-pbxctl\n' \
@@ -247,13 +285,13 @@ PY
         > /etc/systemd/system/alzeena-pbx-admin.service
 
     if [ -n "$CERT_PATH" ]; then
-        PANEL_LISTEN="8443 ssl"
         PANEL_SCHEME="https"
-        PANEL_PORT_OUT="8443"
+        PANEL_PORT_OUT="${PANEL_PORT:-9443}"
+        PANEL_LISTEN="${PANEL_PORT_OUT} ssl"
     else
-        PANEL_LISTEN="8091"
         PANEL_SCHEME="http"
-        PANEL_PORT_OUT="8091"
+        PANEL_PORT_OUT="${PANEL_PORT:-8091}"
+        PANEL_LISTEN="$PANEL_PORT_OUT"
     fi
     {
         echo "server {"
@@ -271,9 +309,12 @@ PY
         echo "        proxy_set_header X-Forwarded-Proto $PANEL_SCHEME;"
         echo "    }"
         echo "}"
-    } > /etc/nginx/sites-available/alzeena-pbx-admin
-    ln -sf /etc/nginx/sites-available/alzeena-pbx-admin \
-        /etc/nginx/sites-enabled/alzeena-pbx-admin
+    } > /etc/nginx/sites-available/alzeena-pbx-admin.conf
+    # *.conf suffix: CloudPanel's nginx.conf includes sites-enabled/*.conf only
+    # (stock Ubuntu includes sites-enabled/*, which matches *.conf too).
+    rm -f /etc/nginx/sites-enabled/alzeena-pbx-admin
+    ln -sf /etc/nginx/sites-available/alzeena-pbx-admin.conf \
+        /etc/nginx/sites-enabled/alzeena-pbx-admin.conf
     nginx -t || warn "nginx config test failed — panel vhost not active"
     PANEL_URL="$PANEL_SCHEME://${DOMAIN:-$PUBLIC_IP}:$PANEL_PORT_OUT/"
 else
@@ -283,7 +324,7 @@ fi
 # --------------------------------------------------------------------------
 log "7/8 Firewall + services"
 if [ "$SKIP_FIREWALL" = 0 ]; then
-    ufw allow OpenSSH >/dev/null
+    ufw allow 22/tcp >/dev/null
     ufw allow 80/tcp >/dev/null
     ufw allow 443/tcp >/dev/null
     ufw allow 8089/tcp >/dev/null
@@ -293,7 +334,7 @@ if [ "$SKIP_FIREWALL" = 0 ]; then
     if [ -n "$PROVIDER_IP" ]; then
         ufw allow proto udp from "$PROVIDER_IP" to any port 5060 >/dev/null
     else
-        ufw allow proto udp 5060 >/dev/null
+        ufw allow proto udp from any to any port 5060 >/dev/null
         warn "SIP 5060/udp open to all — re-run with --provider-ip <provider-ip> to restrict it"
     fi
     ufw allow proto udp from any to any port 10000:20000 >/dev/null
@@ -330,7 +371,7 @@ asterisk -rx "pjsip show registrations" 2>/dev/null | head -n 15 || true
 echo "--- bridge status ---"
 systemctl is-active alzeena-bridge asterisk 2>/dev/null || true
 echo "--- notice file ---"
-asterisk -rx "core show file custom/alzeena-recording-notice" 2>/dev/null | head -n 3 || true
+ls -l /var/lib/asterisk/sounds/custom/alzeena-recording-notice.wav 2>/dev/null || echo "MISSING recording notice wav"
 
 SUMMARY=/root/alzeena-setup-summary.txt
 {

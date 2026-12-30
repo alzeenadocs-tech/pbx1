@@ -37,7 +37,7 @@ the Laravel CRM dashboard (agents/routes/call history live there).
 - Passwords: PBKDF2-HMAC-SHA256 hashes, login rate-limiting, server-side
   sessions with idle timeout, CSRF on every POST, `Cache-Control: no-store`.
 - It binds to loopback; expose it only via an HTTPS nginx reverse proxy
-  (the VPS setup script creates one on port 8443).
+  (the VPS setup script creates one on port 9443).
 - Provisioning writes files with the previous state backed up first.
 
 ## Install
@@ -45,7 +45,7 @@ the Laravel CRM dashboard (agents/routes/call history live there).
 Easiest: from the repo root on a fresh VPS —
 
 ```bash
-sudo bash setup-vps.sh --domain pbx.example.com
+sudo bash setup-vps.sh --domain pbx.shakiljony.com
 ```
 
 Manual install:
@@ -64,7 +64,7 @@ sudo install -m 0755 admin-panel/alzeena-pbxctl.sh /usr/local/sbin/alzeena-pbxct
 echo 'pbxadmin ALL=(root) NOPASSWD: /usr/local/sbin/alzeena-pbxctl' \
   | sudo tee /etc/sudoers.d/alzeena-pbxctl && sudo chmod 0440 /etc/sudoers.d/alzeena-pbxctl
 # render alzeena-pbx-admin.service (__PANEL_DIR__/__PYTHON__/__DATA_DIR__), enable it,
-# and put an nginx TLS vhost (8443 -> 127.0.0.1:8090) in front. See ../docs/VPS_SETUP.md.
+# and put an nginx TLS vhost (9443 -> 127.0.0.1:8090) in front. See ../docs/VPS_SETUP.md.
 ```
 
 ## One management path for generated files
