@@ -1,5 +1,5 @@
 {
-    "api_url": "https://demo.shakiljony.com/api/telephony/pbx",
+    "api_url": "https://sell.alzeena.online/api/telephony/pbx",
     "token": "4dcc01dc9724716afbbde91c82c15f559e664bc3cec8e467a3c717722c3c0946",
     "spool": "/var/spool/asterisk/alzeena-events",
     "agent_map": "/etc/asterisk/alzeena/agent-map.json",
