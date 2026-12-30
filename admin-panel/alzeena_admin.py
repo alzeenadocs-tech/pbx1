@@ -39,7 +39,8 @@ header b{color:#fff;font-size:18px} nav a{color:#9fb4c8;text-decoration:none;mar
 nav a:hover{color:#fff} .wrap{max-width:1100px;margin:20px auto;padding:0 16px}
 .card{background:#16202b;border:1px solid #243140;border-radius:10px;padding:16px;margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.stat .n{font-size:26px;font-weight:700;color:#fff}.stat .l{color:#8aa0b4;font-size:13px}
+.grid .card{min-width:0}
+.stat .n{font-size:26px;font-weight:700;color:#fff;overflow-wrap:anywhere}.stat .l{color:#8aa0b4;font-size:13px}
 .ok{color:#4ade80}.warn{color:#facc15}.bad{color:#f87171}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #243140;padding:7px 8px;text-align:left;font-size:14px}
 pre{background:#0b0f14;border:1px solid #243140;border-radius:8px;padding:12px;overflow:auto;max-height:420px;font-size:12.5px;white-space:pre-wrap}
